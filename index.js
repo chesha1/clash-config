@@ -20,7 +20,6 @@ const myRules = () => {
     'DOMAIN-SUFFIX,alkalimakersuite-pa.clients6.google.com,Japan', // Google AI Studio
     'DOMAIN-SUFFIX,api.openai.com,Japan',
     'DOMAIN-SUFFIX,api.voct.dev,Japan', // ai 公益站
-    'DOMAIN-SUFFIX,binance.com,Taiwan',
     'DOMAIN-SUFFIX,bloomberg.com,Taiwan', // bloomberg 日本无法访问
     'DOMAIN-SUFFIX,clerk.openrouter.ai,Japan',
     'DOMAIN-SUFFIX,cloud.oracle.com,DIRECT',
