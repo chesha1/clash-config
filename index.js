@@ -23,6 +23,8 @@ const myRules = () => {
     'DOMAIN-SUFFIX,bloomberg.com,Taiwan', // bloomberg 日本无法访问
     'DOMAIN-SUFFIX,clerk.openrouter.ai,Japan',
     'DOMAIN-SUFFIX,cloud.oracle.com,DIRECT',
+    'DOMAIN-SUFFIX,cm.steampowered.com,DIRECT', // Steam 连接管理服务器（CM）
+    'DOMAIN-SUFFIX,content.steamchina.com,DIRECT', // 蒸汽平台游戏下载
     'DOMAIN-SUFFIX,cursor-cdn.com,Japan',
     'DOMAIN-SUFFIX,cursor.com,Japan',
     'DOMAIN-SUFFIX,cursor.sh,Japan',
@@ -48,11 +50,27 @@ const myRules = () => {
     'DOMAIN-SUFFIX,polymarket.com,Hong Kong',
     'DOMAIN-SUFFIX,prts.plus,Proxies',
     'DOMAIN-SUFFIX,rsshub.app,Proxies',
+    'DOMAIN-SUFFIX,steamcontent.com,DIRECT', // Steam 游戏下载和更新
+    'DOMAIN-SUFFIX,steamserver.net,DIRECT', // CM 的出口 IP 会影响 Steam 分配的下载节点
     'DOMAIN-SUFFIX,sukebei.nyaa.si,Japan',
     'DOMAIN-SUFFIX,tradingview.com,Proxies',
     'DOMAIN-SUFFIX,truthsocial.com,Japan',
     'DOMAIN-SUFFIX,und3fy-my.sharepoint.com,Proxies', // decrypt.day 下载
     'DOMAIN-SUFFIX,vsassetscdn.azure.cn,Proxies', // vscode marketplace
+    // SteamPipe 第三方下载节点及其重定向目标，只匹配具体主机，避免其他业务共用的 CDN 也直连。
+    'DOMAIN,cdn.mileweb.cs.steampowered.com.8686c.com,DIRECT',
+    'DOMAIN,dl.steam.clngaa.com,DIRECT',
+    'DOMAIN,dl.steam.ksyna.com,DIRECT',
+    'DOMAIN,dl1.steam.clngaa.com,DIRECT',
+    'DOMAIN,gstore.val.manlaxy.com,DIRECT',
+    'DOMAIN,gstore.val.smogfly.com,DIRECT',
+    'DOMAIN,lv.queniujq.cn,DIRECT',
+    'DOMAIN,st.dl.bscstorage.net,DIRECT',
+    'DOMAIN,st.dl.eccdnx.com,DIRECT',
+    'DOMAIN,st.dl.pinyuncloud.com,DIRECT',
+    'DOMAIN,steampipe.akamaized.net,DIRECT',
+    'DOMAIN,steampipe.steamcontent.tnkjmec.com,DIRECT',
+    'DOMAIN,xz.pphimalayanrt.com,DIRECT',
   ]);
   return Array.from(mySet);
 };

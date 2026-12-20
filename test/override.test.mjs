@@ -30,6 +30,35 @@ test('ESLint autofix preserves personal rules before broader and fallback rules'
   assert.ok(directIndex < config.rules.indexOf(fallbackRule));
 });
 
+test('Steam downloads and connection managers bypass Games without changing store or community routing', () => {
+  const gamesRule = 'RULE-SET,Games,游戏平台';
+  const { rules } = applyOverride(source, { rules: [gamesRule, fallbackRule] });
+  const gamesIndex = rules.indexOf(gamesRule);
+  assert.ok(gamesIndex > 0);
+  const overrides = rules.slice(0, gamesIndex);
+  const firstDomainRule = host => overrides.find((rule) => {
+    const [type, domain] = rule.split(',');
+    return (type === 'DOMAIN' && domain === host)
+      || (type === 'DOMAIN-SUFFIX' && `.${host}`.endsWith(`.${domain}`));
+  });
+
+  for (const host of [
+    'cache8-tyo3.steamcontent.com',
+    'alibaba.cdn.steampipe.steamcontent.com',
+    'steampipe.akamaized.net',
+    'dl.steam.clngaa.com',
+    'st.dl.eccdnx.com',
+    'xz.pphimalayanrt.com',
+    'cmp1-tyo3.steamserver.net',
+    'cm.steampowered.com',
+  ]) {
+    assert.equal(firstDomainRule(host)?.split(',').at(-1), 'DIRECT', host);
+  }
+  for (const host of ['store.steampowered.com', 'steamcommunity.com', 'shared.steamstatic.com', 'other.akamaized.net']) {
+    assert.equal(firstDomainRule(host), undefined, host);
+  }
+});
+
 test('repeated overrides preserve existing rules without adding duplicates', () => {
   const config = applyOverride(source, {
     rules: [parentRule, fallbackRule, directRule],
