@@ -30,6 +30,13 @@ test('ESLint autofix preserves personal rules before broader and fallback rules'
   assert.ok(directIndex < config.rules.indexOf(fallbackRule));
 });
 
+test('TokenHub goes direct before the fallback without overriding all Tencent MaaS domains', () => {
+  const { rules } = applyOverride(source, { rules: [fallbackRule] });
+  const index = rules.indexOf('DOMAIN,tokenhub.tencentmaas.com,DIRECT');
+  assert.ok(index >= 0 && index < rules.indexOf(fallbackRule));
+  assert.ok(!rules.includes('DOMAIN-SUFFIX,tencentmaas.com,DIRECT'));
+});
+
 test('Steam downloads and connection managers bypass Games without changing store or community routing', () => {
   const gamesRule = 'RULE-SET,Games,游戏平台';
   const { rules } = applyOverride(source, { rules: [gamesRule, fallbackRule] });

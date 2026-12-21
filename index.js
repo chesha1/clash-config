@@ -70,6 +70,7 @@ const myRules = () => {
     'DOMAIN,st.dl.pinyuncloud.com,DIRECT',
     'DOMAIN,steampipe.akamaized.net,DIRECT',
     'DOMAIN,steampipe.steamcontent.tnkjmec.com,DIRECT',
+    'DOMAIN,tokenhub.tencentmaas.com,DIRECT', // 腾讯云 TokenHub（混元 ASR）
     'DOMAIN,xz.pphimalayanrt.com,DIRECT',
   ]);
   return Array.from(mySet);
