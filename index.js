@@ -34,6 +34,7 @@ const myRules = () => {
     'DOMAIN-SUFFIX,fcyfzk.cn,Proxies', // 51cg1
     'DOMAIN-SUFFIX,generativelanguage.googleapis.com,Japan',
     'DOMAIN-SUFFIX,hanime1.me,Hong Kong', // 只有香港可以访问，台湾日本都不行
+    'DOMAIN-SUFFIX,hypergryph.com,DIRECT', // 鹰角国服（明日方舟、终末地）优先于 Games 规则集
     'DOMAIN-SUFFIX,img.bgstatic.com,Taiwan',
     'DOMAIN-SUFFIX,img.bitgetimg.com,Taiwan',
     'DOMAIN-SUFFIX,imgur.com,America',
