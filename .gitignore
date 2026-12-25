@@ -1,3 +1,10 @@
+# Mihomo 工作目录、私有节点和本地覆写
+/proxy_providers/
+/rules/
+/cache.db
+/BundleMRS.7z
+/*.local.yaml
+
 # Logs
 logs
 *.log

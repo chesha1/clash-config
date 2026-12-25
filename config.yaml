@@ -1,0 +1,262 @@
+# 桌面端 Mihomo。参考 AIsouler/MyClash 的 mihomoConfigLite.yaml。
+# 节点通过客户端的私有覆写注入。主配置不保存订阅、节点或控制器密钥。
+proxies: []
+proxy-providers: {}
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+unified-delay: true
+tcp-concurrent: true
+ipv6: false
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+# 桌面客户端按需开启 TUN，导入配置时不主动接管系统路由。
+tun:
+  enable: false
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack: [any:53, tcp://any:53]
+
+dns:
+  enable: true
+  ipv6: false
+  use-hosts: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/15
+  fake-ip-filter:
+    - 'rule-set:private'
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - '+.pool.ntp.org'
+  # 先直连解析节点，避免解析节点时又依赖该节点。
+  default-nameserver: [223.5.5.5, 119.29.29.29]
+  direct-nameserver: &domestic-dns
+    - https://dns.alidns.com/dns-query#DIRECT
+    - https://doh.pub/dns-query#DIRECT
+  proxy-server-nameserver: *domestic-dns
+  direct-nameserver-follow-policy: true
+  nameserver-policy:
+    'rule-set:private': system
+    'rule-set:geolocation-cn': *domestic-dns
+  nameserver:
+    - https://1.1.1.1/dns-query#默认代理
+    - https://8.8.8.8/dns-query#默认代理
+
+# 手动选择和测速都从实际节点及代理集合取值。没有可用节点时禁止退回直连。
+x-nodes: &nodes
+  include-all: true
+  exclude-type: direct|reject
+  exclude-filter: '(?i)剩余流量|到期时间|过期时间|订阅地址|流量重置|官网|客服|traffic left|expire date'
+  empty-fallback: REJECT
+x-auto: &auto
+  <<: *nodes
+  type: url-test
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  tolerance: 50
+  lazy: true
+x-service: &service
+  type: select
+  proxies: [默认代理, 香港, 日本, 新加坡, 台湾, 美国, 手动选择, DIRECT]
+
+proxy-groups:
+  - name: 默认代理
+    type: select
+    proxies: [自动选择, 手动选择, 香港, 日本, 新加坡, 台湾, 美国]
+  - name: AI
+    type: select
+    proxies: [日本, 美国, 新加坡, 台湾, 默认代理, 手动选择]
+  - { name: 国际游戏, <<: *service }
+  - { name: 开发工具, <<: *service }
+  - { name: YouTube, <<: *service }
+  - { name: Telegram, <<: *service }
+  - { name: Google, <<: *service }
+  - { name: Microsoft, <<: *service }
+  - { name: 广告过滤, type: select, proxies: [REJECT, PASS] }
+
+  - { name: 手动选择, type: select, <<: *nodes }
+  - { name: 自动选择, <<: *auto }
+  - name: 香港
+    <<: *auto
+    filter: '(?i)🇭🇰|香港|hong\s*kong|(?<![a-z])hkg?(?![a-z])'
+  - name: 日本
+    <<: *auto
+    filter: '(?i)🇯🇵|日本|东京|東京|大阪|japan|tokyo|(?<![a-z])jpn?(?![a-z])'
+  - name: 新加坡
+    <<: *auto
+    filter: '(?i)🇸🇬|新加坡|狮城|獅城|singapore|(?<![a-z])sgp?(?![a-z])'
+  - name: 台湾
+    <<: *auto
+    filter: '(?i)🇹🇼|[台臺][湾灣北]|高雄|taiwan|taipei|(?<![a-z])twn?(?![a-z])'
+  - name: 美国
+    <<: *auto
+    filter: '(?i)🇺🇸|美[国國]|美西|美东|洛杉矶|纽约|united\s*states|(?<![a-z])usa?(?![a-z])'
+
+rules:
+  - RULE-SET,private,DIRECT
+  - RULE-SET,private-ip,DIRECT,no-resolve
+  - RULE-SET,category-ads,广告过滤
+
+  # 针对部分节点的 YouTube QUIC 降速，其他 UDP/443 流量照常分流。
+  - AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube)),REJECT
+
+  # 个人例外。仅保留通用分类无法表达的出口、区域限制和分类缺口。
+  - DOMAIN-SUFFIX,cloud.oracle.com,DIRECT
+  - DOMAIN-SUFFIX,oraclecloud.com,DIRECT
+  - DOMAIN-SUFFIX,eu4cn.com,DIRECT
+  - DOMAIN-SUFFIX,vsassetscdn.azure.cn,开发工具 # VS Code 扩展下载
+  - DOMAIN-SUFFIX,fcyfzk.cn,默认代理
+  - DOMAIN,api.voct.dev,AI
+  - DOMAIN-SUFFIX,bloomberg.com,台湾
+  - DOMAIN-SUFFIX,ethena.fi,台湾
+  - DOMAIN,img.bgstatic.com,台湾
+  - DOMAIN,img.bitgetimg.com,台湾
+  - DOMAIN-SUFFIX,hanime1.me,香港
+  - DOMAIN-SUFFIX,ondo.finance,香港
+  - DOMAIN-SUFFIX,polymarket.com,香港
+  - DOMAIN-SUFFIX,netflixtechblog.com,日本
+  - DOMAIN,sukebei.nyaa.si,日本
+  - DOMAIN-SUFFIX,truthsocial.com,日本
+  - DOMAIN-SUFFIX,imgur.com,美国
+  - DOMAIN,learning.google.com,美国
+
+  # Steam 的 CM 出口会影响下载区。下载集合只列举部分缓存主机。
+  - DOMAIN-SUFFIX,steamserver.net,DIRECT
+  - DOMAIN-SUFFIX,cm.steampowered.com,DIRECT
+  - DOMAIN-SUFFIX,steamcontent.com,DIRECT
+  - DOMAIN,steampipe.steamcontent.tnkjmec.com,DIRECT
+  - RULE-SET,category-game-platforms-download,DIRECT
+  - RULE-SET,category-games-cn,DIRECT
+  - RULE-SET,category-games@cn,DIRECT
+  # Gryphline 和 HoYoverse 也在 cn 中。鹰角海外发行域名单独收录。
+  - RULE-SET,hypergryph@!cn,国际游戏
+  - RULE-SET,category-games-!cn,国际游戏
+
+  # 区域子集先于厂商全集，AI 和视频先于 Google、Microsoft。
+  - RULE-SET,microsoft@cn,DIRECT
+  - RULE-SET,google@cn,DIRECT
+  - RULE-SET,apple@cn,DIRECT
+  - RULE-SET,category-dev@cn,DIRECT
+  - RULE-SET,category-ai-!cn,AI
+  - RULE-SET,category-dev,开发工具
+  - RULE-SET,youtube,YouTube
+  - RULE-SET,telegram,Telegram
+  - RULE-SET,google,Google
+  - RULE-SET,microsoft,Microsoft
+  - RULE-SET,geolocation-cn,DIRECT
+  - RULE-SET,geolocation-!cn,默认代理
+  - RULE-SET,cn,DIRECT
+
+  # 仅处理已有目标 IP 的流量，避免为每个未知域名强制发起 DNS 查询。
+  - RULE-SET,telegram-ip,Telegram,no-resolve
+  - RULE-SET,google-ip,Google,no-resolve
+  - RULE-SET,cn-ip,DIRECT,no-resolve
+  - MATCH,默认代理
+
+# 首次可从内核工作目录的 BundleMRS.7z 提取，后续每天通过默认代理更新。
+# 两种类型使用独立锚点，避免嵌套引用触发 Clash Party 的 YAML 展开上限。
+x-domain: &domain { type: http, format: mrs, behavior: domain, interval: 86400, proxy: 默认代理 }
+x-ip: &ip { type: http, format: mrs, behavior: ipcidr, interval: 86400, proxy: 默认代理 }
+
+rule-providers:
+  private:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    path-in-bundle: geo/geosite/private.mrs
+  category-ads:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads.mrs
+    path-in-bundle: geo/geosite/category-ads.mrs
+  category-game-platforms-download:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download.mrs
+    path-in-bundle: geo/geosite/category-game-platforms-download.mrs
+  category-games-cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games-cn.mrs
+    path-in-bundle: geo/geosite/category-games-cn.mrs
+  category-games@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.mrs
+    path-in-bundle: geo/geosite/category-games@cn.mrs
+  hypergryph@!cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hypergryph@!cn.mrs
+    path-in-bundle: geo/geosite/hypergryph@!cn.mrs
+  category-games-!cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games-!cn.mrs
+    path-in-bundle: geo/geosite/category-games-!cn.mrs
+  microsoft@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.mrs
+    path-in-bundle: geo/geosite/microsoft@cn.mrs
+  google@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google@cn.mrs
+    path-in-bundle: geo/geosite/google@cn.mrs
+  apple@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple@cn.mrs
+    path-in-bundle: geo/geosite/apple@cn.mrs
+  category-dev@cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-dev@cn.mrs
+    path-in-bundle: geo/geosite/category-dev@cn.mrs
+  category-ai-!cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
+    path-in-bundle: geo/geosite/category-ai-!cn.mrs
+  category-dev:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-dev.mrs
+    path-in-bundle: geo/geosite/category-dev.mrs
+  youtube:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    path-in-bundle: geo/geosite/youtube.mrs
+  telegram:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    path-in-bundle: geo/geosite/telegram.mrs
+  google:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    path-in-bundle: geo/geosite/google.mrs
+  microsoft:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    path-in-bundle: geo/geosite/microsoft.mrs
+  geolocation-cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-cn.mrs
+    path-in-bundle: geo/geosite/geolocation-cn.mrs
+  geolocation-!cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs
+    path-in-bundle: geo/geosite/geolocation-!cn.mrs
+  cn:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path-in-bundle: geo/geosite/cn.mrs
+  private-ip:
+    <<: *ip
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    path-in-bundle: geo/geoip/private.mrs
+  telegram-ip:
+    <<: *ip
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs
+    path-in-bundle: geo/geoip/telegram.mrs
+  google-ip:
+    <<: *ip
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.mrs
+    path-in-bundle: geo/geoip/google.mrs
+  cn-ip:
+    <<: *ip
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    path-in-bundle: geo/geoip/cn.mrs
