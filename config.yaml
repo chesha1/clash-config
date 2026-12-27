@@ -71,6 +71,7 @@ proxy-groups:
   - name: AI
     type: select
     proxies: [日本, 美国, 新加坡, 台湾, 默认代理, 手动选择]
+  - { name: 加密货币, <<: *service, default-selected: 台湾 }
   - { name: 国际游戏, <<: *service }
   - { name: 开发工具, <<: *service }
   - { name: YouTube, <<: *service }
@@ -100,6 +101,15 @@ proxy-groups:
 rules:
   - RULE-SET,private,DIRECT
   - RULE-SET,private-ip,DIRECT,no-resolve
+
+  # 加密货币先匹配个人例外，再匹配服务规则集，避免重叠的域名被广告规则拦截。
+  - DOMAIN-SUFFIX,ethena.fi,台湾
+  - DOMAIN,img.bgstatic.com,台湾
+  - DOMAIN,img.bitgetimg.com,台湾
+  - DOMAIN-SUFFIX,ondo.finance,香港
+  - DOMAIN-SUFFIX,polymarket.com,香港
+  - RULE-SET,category-cryptocurrency,加密货币
+
   - RULE-SET,category-ads,广告过滤
 
   # 针对部分节点的 YouTube QUIC 降速，其他 UDP/443 流量照常分流。
@@ -113,12 +123,7 @@ rules:
   - DOMAIN-SUFFIX,fcyfzk.cn,默认代理
   - DOMAIN,api.voct.dev,AI
   - DOMAIN-SUFFIX,bloomberg.com,台湾
-  - DOMAIN-SUFFIX,ethena.fi,台湾
-  - DOMAIN,img.bgstatic.com,台湾
-  - DOMAIN,img.bitgetimg.com,台湾
   - DOMAIN-SUFFIX,hanime1.me,香港
-  - DOMAIN-SUFFIX,ondo.finance,香港
-  - DOMAIN-SUFFIX,polymarket.com,香港
   - DOMAIN-SUFFIX,netflixtechblog.com,日本
   - DOMAIN,sukebei.nyaa.si,日本
   - DOMAIN-SUFFIX,truthsocial.com,日本
@@ -172,6 +177,10 @@ rule-providers:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads.mrs
     path-in-bundle: geo/geosite/category-ads.mrs
+  category-cryptocurrency:
+    <<: *domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-cryptocurrency.mrs
+    path-in-bundle: geo/geosite/category-cryptocurrency.mrs
   category-game-platforms-download:
     <<: *domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download.mrs

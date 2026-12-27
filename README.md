@@ -7,7 +7,7 @@
 1. 新建配置并导入 `config.yaml`。个人例外已写进 `rules`，请解除旧 `index.js` 覆写，避免引用已删除的策略组。
 2. 关联本地节点覆写。如果已有可用的节点覆写，直接复用即可。订阅地址、节点和入口解析留在客户端。
 3. 如果节点依赖自定义入口解析，保留私有的 `hosts` 和 `dns.proxy-server-nameserver`。Clash Party 的本地配置可能使用共享 DNS 和 TUN 设置。覆写中的 `dns!` 会替换整个 DNS 段。如果要使用主配置的 DNS 分流，请以主配置的 `dns` 段为基础，在客户端合入节点专用解析设置。
-4. 切换前确认「自动选择」中有节点。AI 默认选日本，其他服务默认跟随「默认代理」。地区组为空时拒绝连接，可在服务组中改选可用地区。TUN 按需在客户端开启。
+4. 切换前确认「自动选择」中有节点。AI 默认选日本，「加密货币」默认选台湾，其他服务默认跟随「默认代理」。地区组为空时拒绝连接，可在服务组中改选可用地区。TUN 按需在客户端开启。
 
 本地文件型节点覆写示例。路径相对于 Mihomo 的工作目录，节点文件的顶层字段为 `proxies`。
 
@@ -26,6 +26,7 @@ proxy-providers:
 
 ## 分流顺序
 
+- Ondo 和 Polymarket 固定走香港，Ethena、`img.bgstatic.com` 和 `img.bitgetimg.com` 固定走台湾。其余命中 [MetaCubeX 加密货币规则集](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/category-cryptocurrency.list) 的请求走「加密货币」，可单独切换出口。该规则集优先于广告过滤，两个集合重叠的域名不会被拦截。
 - 国服和游戏下载直连。Steam 连接管理与内容缓存也直连，商店和社区走「国际游戏」。实际下载地区仍由 Steam 决定。
 - Gryphline 和 HoYoverse 先匹配「国际游戏」，避免被 `cn` 集合提前直连。
 - 微软、谷歌、苹果和开发工具的中国区规则优先。GitHub Copilot 走 AI，GitHub 和容器镜像走「开发工具」。

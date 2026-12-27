@@ -87,6 +87,23 @@ function before(first, second) {
   assert.ok(rules.includes(first) && rules.indexOf(first) < rules.indexOf(second), `${first} 应在 ${second} 前`);
 }
 
+test('加密货币默认选台湾，保留指定地区的个人例外', () => {
+  const group = byName.get('加密货币');
+  assert.equal(group.type, 'select');
+  assert.equal(group['default-selected'], '台湾');
+  assert.ok(group.proxies.includes('台湾') && group.proxies.includes('默认代理'));
+  const crypto = 'RULE-SET,category-cryptocurrency,加密货币';
+  for (const rule of [
+    'DOMAIN-SUFFIX,ondo.finance,香港', 'DOMAIN-SUFFIX,polymarket.com,香港',
+    'DOMAIN-SUFFIX,ethena.fi,台湾', 'DOMAIN,img.bgstatic.com,台湾', 'DOMAIN,img.bitgetimg.com,台湾',
+  ]) before(rule, crypto);
+  before('RULE-SET,private-ip,DIRECT,no-resolve', crypto);
+  before(crypto, 'RULE-SET,category-ads,广告过滤');
+  before(crypto, 'RULE-SET,category-dev,开发工具');
+  before(crypto, 'RULE-SET,geolocation-cn,DIRECT');
+  before(crypto, 'RULE-SET,geolocation-!cn,默认代理');
+});
+
 test('国内子集和专用规则优先，通用域名、IP 和兜底规则在后', () => {
   assert.equal(new Set(rules).size, rules.length);
   assert.deepEqual(rules.filter(rule => rule.startsWith('MATCH,')), ['MATCH,默认代理']);
