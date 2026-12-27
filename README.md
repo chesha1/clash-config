@@ -30,6 +30,7 @@ proxy-providers:
 - 国服和游戏下载直连。Steam 连接管理与内容缓存也直连，商店和社区走「国际游戏」。实际下载地区仍由 Steam 决定。
 - Gryphline 和 HoYoverse 先匹配「国际游戏」，避免被 `cn` 集合提前直连。
 - 微软、谷歌、苹果和开发工具的中国区规则优先。GitHub Copilot 走 AI，GitHub 和容器镜像走「开发工具」。
+- YouTube、Telegram 和 Google 共用「默认代理」。Gemini 仍走 AI，`learning.google.com` 仍走美国。
 - 仅拒绝 YouTube 的 UDP/443，促使客户端回退到 TCP。广告误拦截时把「广告过滤」切到 `PASS`，继续匹配后续规则。
 - 未命中的流量交给「默认代理」。IP 规则带 `no-resolve`，不会为了比对地址额外解析域名。
 

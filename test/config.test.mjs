@@ -117,9 +117,20 @@ test('国内子集和专用规则优先，通用域名、IP 和兜底规则在�
   before('RULE-SET,microsoft@cn,DIRECT', 'RULE-SET,microsoft,Microsoft');
   before('RULE-SET,category-ai-!cn,AI', 'RULE-SET,category-dev,开发工具');
   before('RULE-SET,category-dev,开发工具', 'RULE-SET,microsoft,Microsoft');
-  before('RULE-SET,youtube,YouTube', 'RULE-SET,google,Google');
+  before('RULE-SET,google@cn,DIRECT', 'RULE-SET,google,默认代理');
+  before('RULE-SET,youtube,默认代理', 'RULE-SET,google,默认代理');
   before('RULE-SET,geolocation-!cn,默认代理', 'RULE-SET,cn,DIRECT');
   before('RULE-SET,cn,DIRECT', 'RULE-SET,cn-ip,DIRECT,no-resolve');
+});
+
+test('YouTube、Telegram 和 Google 共用默认代理，不设独立代理组', () => {
+  for (const name of ['YouTube', 'Telegram', 'Google']) {
+    assert.ok(!byName.has(name), name);
+    before(`RULE-SET,${name.toLowerCase()},默认代理`, 'RULE-SET,geolocation-cn,DIRECT');
+  }
+  for (const name of ['telegram-ip', 'google-ip']) {
+    before(`RULE-SET,${name},默认代理,no-resolve`, 'RULE-SET,cn-ip,DIRECT,no-resolve');
+  }
 });
 
 test('Steam 只补充内容缓存和连接管理，国服与 TokenHub 交给规则集', () => {
@@ -135,5 +146,5 @@ test('Steam 只补充内容缓存和连接管理，国服与 TokenHub 交给规�
 test('只对 YouTube 的 UDP/443 做协议回退', () => {
   const reject = 'AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,youtube)),REJECT';
   assert.deepEqual(rules.filter(rule => rule.includes('DST-PORT,443')), [reject]);
-  before(reject, 'RULE-SET,youtube,YouTube');
+  before(reject, 'RULE-SET,youtube,默认代理');
 });
